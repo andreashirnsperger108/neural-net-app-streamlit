@@ -46,7 +46,7 @@ Die Plattform liest `requirements.txt` und startet `app.py`. Es braucht weder ei
 - Frei wählen und mindestens einen blauen und einen roten Punkt setzen.
 - Trainingsfeld auf den vorgesehenen Touch-Geräten prüfen.
 - Zwei Browserfenster parallel öffnen: Änderungen dürfen das andere Experiment nicht beeinflussen.
-- Modus **KI befragen** testen, Gewichte und Aktivierungen anschauen.
+- Nach dem Testen einzelne Punkte anklicken, Gewichte und Aktivierungen anschauen.
 - **Break the AI**, Rückgängig und Besucher-Reset ausprobieren.
 - Den fertigen App-Link für Stations-PCs und einen QR-Code verwenden.
 - Die App rechtzeitig vor dem Event öffnen und einen Trainingslauf durchführen.

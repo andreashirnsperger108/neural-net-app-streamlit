@@ -28,7 +28,7 @@ class AppTests(unittest.TestCase):
 
     def test_empty_task_shows_validation(self):
         app = self.app()
-        next(s for s in app.selectbox if s.label == 'Aufgabe').select('Frei').run()
+        next(s for s in app.radio if s.label == 'Aufgabe').set_value('Frei').run()
         self.button(app, '▶ TRAIN AI').click().run()
         self.assertFalse(app.exception)
         self.assertTrue(app.error)

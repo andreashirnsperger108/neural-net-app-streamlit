@@ -2,10 +2,12 @@
 
 Eine interaktive Neural-Net-App für das Open House: Besucher setzen rote und blaue Punkte, wählen ein neuronales Netz und bringen ihm eine Regel bei. Das Training läuft tatsächlich mit **PyTorch** auf der CPU. Streamlit stellt die deutschsprachige Oberfläche bereit.
 
+Die Oberfläche folgt der Python-Edition: drei Spalten für Trainingsdaten, Netzwerk und Training sowie Tests und Ergebnisse. Darunter liegt der durchgehende Bereich **Break the AI**. Auf schmalen Bildschirmen stehen die Bereiche untereinander.
+
 ## Was Besucher ausprobieren können
 
 - Aufgaben **Gerade**, **XOR**, **Kreise** oder **Frei** mit eigenen Punkten.
-- Punkte per Maus oder Touch setzen; alternativ über Koordinaten eingeben.
+- Punkte per Maus (Linksklick blau, Rechtsklick rot) oder Touch setzen; alternativ über Koordinaten eingeben.
 - Lineares Modell, kleines Netz, tiefes Netz oder selbst gewählte Architektur.
 - Lernrate, Aktivierung und Epochen ändern, Training fortsetzen oder neu beginnen.
 - Entscheidungsfläche, Loss und Trainingsgenauigkeit beobachten.
@@ -53,6 +55,7 @@ lab.py                     Aufgaben, Sitzungszustand, Training und Tests
 network.py                 PyTorch-Netz aus der bestehenden Python-App
 charts.py                  Netzwerkdiagramm mit Plotly
 frontend/index.html        Lokale Canvas-Komponente für Maus/Touch
+style.css                  Dreispalten-Layout und Gestaltung der Python-Edition
 requirements.txt           Python-Abhängigkeiten inklusive CPU-Wheel-Index
 .streamlit/config.toml     Design und Server-Konfiguration
 .github/workflows/checks.yml  Automatische Tests auf GitHub
@@ -76,7 +79,7 @@ Die Tests prüfen unter anderem XOR-Lernen, Session-Isolation, Wiederaufnahme un
 1. XOR mit einem linearen Modell trainieren: Warum passt eine Gerade nicht?
 2. Auf ein tiefes Netz wechseln, trainieren und die 20 neuen Punkte testen.
 3. Mit Ausreißern oder vertauschten Farben die KI herausfordern.
-4. Vorhersagen im Modus **KI befragen** anklicken und die Aktivierungen ansehen.
+4. Nach dem Testen Punkte im Feld anklicken und die Aktivierungen ansehen. Mit **Eigene Punkte ergänzen** wieder zum Zeichnen wechseln.
 5. Für den nächsten Besucher zurücksetzen.
 
 Starte und teste die Cloud-App vor dem Event auf den vorgesehenen Geräten. Für einen Internetausfall kann dieselbe App lokal betrieben werden; die Abhängigkeiten müssen dafür bereits installiert sein.
