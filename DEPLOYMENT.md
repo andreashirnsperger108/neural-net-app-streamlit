@@ -17,7 +17,7 @@ git remote add origin https://github.com/DEIN-GITHUB-NAME/train-me-streamlit.git
 git push -u origin main
 ```
 
-Ersetze `DEIN-GITHUB-NAME` und gegebenenfalls den Repository-Namen. Falls das lokale Git-Repository schon initialisiert wurde, entfällt `git init`. Falls noch keine Git-Identität eingerichtet ist, fordert Git dich beim Commit dazu auf; verwende deinen eigenen Namen und deine eigene E-Mail-Adresse.
+Ersetze `DEIN-GITHUB-NAME` und gegebenenfalls den Repository-Namen. Falls das lokale Git-Repository schon initialisiert wurde, entfällt `git init`. Ist der erste Commit bereits vorhanden, reichen für die Erstveröffentlichung `git remote add origin ...` und `git push -u origin main`. Falls noch keine Git-Identität eingerichtet ist, fordert Git dich beim Commit dazu auf; verwende deinen eigenen Namen und deine eigene E-Mail-Adresse.
 
 Prüfe vor dem Commit mit `git status`, dass `.venv`, `.idea` und Secrets ignoriert werden. Lade nur dieses Projekt hoch, nicht die benachbarten Python- oder Browser-Projekte. Die vorhandenen `.github`- und `.streamlit`-Ordner müssen enthalten sein.
 

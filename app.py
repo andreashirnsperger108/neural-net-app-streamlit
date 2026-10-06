@@ -74,7 +74,7 @@ with right:
         a, b, c = st.columns(3)
         a.metric('Epochen', ex.epochs)
         b.metric('Loss', f'{loss:.4f}')
-        c.metric('Training richtig', f'{accuracy:.0%}')
+        c.metric('Training', f'{accuracy:.0%}', help='Anteil der richtig klassifizierten Trainingspunkte.')
         st.line_chart(pd.DataFrame(ex.history).set_index('Epoche')[['Loss']], height=180)
     else:
         st.info('Wähle eine Architektur und trainiere mit roten und blauen Beispielen.')
@@ -122,7 +122,7 @@ with left:
     if a.button('↶ Rückgängig', disabled=not ex.undo_stack, width='stretch'):
         ex.undo()
         st.rerun()
-    if b.button('Alle Trainingspunkte löschen', width='stretch'):
+    if b.button('Punkte löschen', width='stretch'):
         ex.change_points([])
         st.rerun()
     with st.expander('Punkt über Koordinaten hinzufügen'):
