@@ -36,6 +36,8 @@ def clear_points():
 
 def reset_visitor():
     st.session_state.clear()
+    st.session_state.task = 'XOR'
+    st.session_state.architecture = 'Kleines Netz\n2 → 4 → 1'
 
 def step(number, title, description):
     st.markdown(f'<div class="step-title"><span>{number}</span><div><h2>{title}</h2><p>{description}</p></div></div>', unsafe_allow_html=True)
@@ -78,7 +80,7 @@ with training_panel:
     step('02', 'Trainiere die KI', 'Wähle ein Modell und drücke den großen Knopf.')
     options = ['Linear\n2 → 1', 'Kleines Netz\n2 → 4 → 1', 'Tiefes Netz\n2 → 8 → 8 → 1']
     with st.container(key='architecture_choice'):
-        architecture = st.radio('Architektur', options, index=1, horizontal=True)
+        architecture = st.radio('Architektur', options, index=1, horizontal=True, key='architecture')
     default_layers, default_units = [(0, 1), (1, 4), (2, 8)][options.index(architecture)]
     network_slot = st.empty()
     hint_slot = st.empty()
