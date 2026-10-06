@@ -26,7 +26,7 @@ Die App eignet sich zum Selbstlernen, für Unterricht und Lehrveranstaltungen so
 
 Bei vorbereiteten Aufgaben kennt die App die tatsächliche Regel und kann Testgenauigkeit anzeigen. Frei gezeichnete Daten besitzen keine externe Regel: Hier zeigt sie ausschließlich Vorhersagen. Die 20 Testpunkte werden nie zum Training verwendet. Änderungen der Trainingsdaten oder Architektur setzen das Modell zurück; Änderungen von Lernrate oder Epochen erlauben das Weitertrainieren.
 
-## App lokal starten
+## Lokal starten
 
 Empfohlen: Python **3.13** und eine eigene virtuelle Umgebung. Öffne ein Terminal im heruntergeladenen oder geklonten Projektordner. Bei einer ZIP-Datei muss der Ordner zuvor entpackt sein.
 
