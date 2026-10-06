@@ -1,43 +1,87 @@
 <!doctype html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<style>
-body{margin:0;font:14px 'Segoe UI',system-ui;color:#172126;background:#fffdf8}.canvas-wrap{position:relative;border:2px solid #172126;max-width:520px;margin:auto}canvas{display:block;width:100%;aspect-ratio:1;touch-action:none;cursor:crosshair}p{margin:6px 0;color:#657076;font-size:12px}.legend{position:absolute;bottom:8px;left:8px;background:#fffdf8e0;padding:6px 8px;font-size:12px;pointer-events:none}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;background:#1276d2}.dot.red{background:#ef4550}canvas:focus-visible{outline:3px solid #ffd849;outline-offset:-3px}
-</style></head><body>
-<div class="canvas-wrap"><canvas id="plot" width="600" height="600" tabindex="0" aria-label="Trainingsfeld. Linksklick setzt einen blauen, Rechtsklick einen roten Punkt; im Prüfmodus wird die Vorhersage untersucht."></canvas><div class="legend"><b class="dot"></b>Blau &nbsp;<b class="dot red"></b>Rot</div></div>
-<p id="help"></p>
-<script>
-const canvas=document.getElementById('plot'), ctx=canvas.getContext('2d');
-let args={}, pending=false;
-function send(type,data){window.parent.postMessage({isStreamlitMessage:true,type,...data},'*')}
-function draw(){
- ctx.fillStyle='#eef1ed';ctx.fillRect(0,0,600,600);
- const grid=args.grid||[],n=args.grid_size||45;
- if(grid.length){for(let row=0;row<n;row++)for(let col=0;col<n;col++){
-  const p=grid[row*n+col];ctx.fillStyle=`rgb(${Math.round(70+170*p)},${Math.round(160-70*p)},${Math.round(225-105*p)})`;
-  ctx.globalAlpha=.38;ctx.fillRect(col*600/n,row*600/n,600/n+1,600/n+1)}ctx.globalAlpha=1}
- ctx.strokeStyle='#d9dfdb';ctx.lineWidth=1;
- for(let a=0;a<=600;a+=60){ctx.beginPath();ctx.moveTo(a,0);ctx.lineTo(a,600);ctx.moveTo(0,a);ctx.lineTo(600,a);ctx.stroke()}
- ctx.strokeStyle='#778187';ctx.beginPath();ctx.moveTo(300,0);ctx.lineTo(300,600);ctx.moveTo(0,300);ctx.lineTo(600,300);ctx.stroke();
- function point(x,y,color,r,outline){ctx.beginPath();ctx.arc((x+1)*300,(1-y)*300,r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=outline||'#172126';ctx.stroke()}
- for(const [x,y,l] of args.points||[])point(x,y,l?'#ef4550':'#1276d2',7.5);
- const results=args.results||[];
- if(args.show_tests)for(let i=0;i<(args.tests||[]).length;i++){
-  const [x,y]=args.tests[i],r=results[i];point(x,y,r?(r.predicted?'#eb4656':'#1676d2'):'#8b95a5',10,r?.correct===false?'#111827':'#fff');
-  ctx.fillStyle='#17253c';ctx.font='bold 12px system-ui';ctx.fillText(i+1,(x+1)*300+12,(1-y)*300-8)
- }
- if(args.mode==='inspect' && args.model_ready && args.selected){const [x,y]=args.selected;point(x,y,'#ffce4a',5,'#17253c')}
- document.getElementById('help').textContent=args.mode==='draw'?'Linksklick = blau · Rechtsklick = rot · Touch = '+(args.label?'rot':'blau'):'Klicke auf einen Punkt, um die KI zu befragen.';
- send('streamlit:setFrameHeight',{height:canvas.getBoundingClientRect().height+32});
-}
-window.addEventListener('message',e=>{if(e.source!==window.parent||e.data.type!=='streamlit:render')return;args=e.data.args;pending=false;draw()});
-canvas.addEventListener('pointerdown',e=>{
- if(pending||args.disabled||![0,2].includes(e.button))return;e.preventDefault();const rect=canvas.getBoundingClientRect();
- let x=Math.max(-1,Math.min(1,(e.clientX-rect.left)/rect.width*2-1)),y=Math.max(-1,Math.min(1,1-(e.clientY-rect.top)/rect.height*2));
- if(args.mode==='inspect' && args.show_tests){let distance=.07;for(const p of args.tests||[]){const d=Math.hypot(x-p[0],y-p[1]);if(d<distance){x=p[0];y=p[1];distance=d}}}
- const label=e.pointerType==='mouse'?(e.button===2?1:0):args.label;
- pending=true;send('streamlit:setComponentValue',{value:{id:crypto.randomUUID(),revision:args.revision,x,y,label,mode:args.mode},dataType:'json'});
-});
-canvas.addEventListener('contextmenu',e=>e.preventDefault());
-new ResizeObserver(draw).observe(canvas);
-send('streamlit:componentReady',{apiVersion:1});
-</script></body></html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TRAIN ME — Neural Network Lab</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="simple.css">
+  <link rel="stylesheet" href="streamlit.css">
+</head>
+<body>
+  <header>
+    <div><span class="eyebrow">INTERACTIVE AI LAB</span><h1>TRAIN <i>ME</i></h1></div>
+    <p>Kannst du einem neuronalen Netz eine Regel beibringen?</p>
+  </header>
+  <main>
+    <section class="workspace panel">
+      <div class="step-title"><span>01</span><div><h2>Wähle eine Aufgabe</h2><p id="canvasHelp">Die farbigen Punkte sind Beispiele für die KI.</p></div></div>
+      <div class="canvas-wrap">
+        <canvas id="plot" width="700" height="700"></canvas>
+        <div id="emptyHint">Klicke ins Feld<br><small>und erschaffe Trainingsdaten</small></div>
+        <div class="legend"><b class="blue-dot"></b> Blau <b class="red-dot"></b> Rot</div>
+      </div>
+      <div class="toolbar">
+        <button id="editData">✎ Eigene Punkte ergänzen</button>
+        <button id="undo">↶ Rückgängig</button><button id="clear">Leeren</button>
+      </div>
+      <div class="presets"><span>AUFGABE</span><button data-preset="linear">Gerade</button><button class="active" data-preset="xor">XOR</button><button data-preset="circle">Kreise</button><button data-preset="free">Frei</button></div>
+    </section>
+
+    <section class="controls panel">
+      <div class="step-title"><span>02</span><div><h2>Trainiere die KI</h2><p>Wähle ein Modell und drücke den großen Knopf.</p></div></div>
+      <p class="choice-label">ARCHITEKTUR</p>
+      <div class="model-choice"><button data-model="linear">Linear<small>2 → 1</small></button><button class="active" data-model="small">Kleines Netz<small>2 → 4 → 1</small></button><button data-model="large">Tiefes Netz<small>2 → 8 → 8 → 1</small></button></div>
+      <div id="network" aria-label="Netzwerk-Architektur"></div>
+      <p id="architectureHint" class="architecture-hint">Eine versteckte Schicht kann nichtlineare Grenzen lernen.</p>
+      <button id="train" class="train-button"><span>▶</span> TRAIN AI</button>
+      <details class="advanced"><summary>Für Neugierige: Einstellungen verändern</summary>
+        <label>Versteckte Schichten <output id="layersOut">1</output><input id="layers" type="range" min="0" max="3" value="1"></label>
+        <label>Neuronen pro Schicht <output id="unitsOut">4</output><input id="units" type="range" min="1" max="32" value="4"></label>
+        <label>Lernrate <output id="lrOut">0.03</output><input id="lr" type="range" min="-4" max="0" step="0.1" value="-1.52"></label>
+        <label>Epochen <output id="epochsOut">100</output><input id="epochs" type="range" min="10" max="500" step="10" value="100"></label>
+        <label class="select-label">Aktivierung<select id="activation"><option value="relu">ReLU</option><option value="tanh">Tanh</option></select></label>
+        <label class="switch"><input id="restart" type="checkbox"><span></span> Training immer neu beginnen</label>
+      </details>
+    </section>
+
+    <section class="results panel">
+      <div class="step-title"><span>03</span><div><h2>Teste mit neuen Daten</h2><p>Diese Punkte hat die KI beim Lernen nicht gesehen.</p></div></div>
+      <button id="testButton" class="test-button" disabled>20 FARBLOSE PUNKTE TESTEN</button>
+      <div id="testCard" class="test-card"><strong>Erst trainieren, dann testen.</strong><span>Die Punkte erscheinen grau. Danach entscheidet die KI über ihre Farbe.</span></div>
+      <div id="predictionCard" class="prediction-card empty"><small>VORHERSAGE</small><strong>Noch keinen Punkt ausgewählt</strong><span>Die KI verrät Farbe und Sicherheit.</span></div>
+      <div class="metrics">
+        <article><small>EPOCH</small><strong id="epoch">—</strong></article>
+        <article><small>LOSS</small><strong id="loss">—</strong></article>
+        <article><small>TRAINING RICHTIG</small><strong id="accuracy">—</strong></article>
+        <article><small>NEUE DATEN RICHTIG</small><strong id="testAccuracy">—</strong></article>
+      </div>
+      <canvas id="lossChart" width="600" height="180"></canvas>
+      <div class="flow"><b id="forward">FORWARD</b><span>→</span><b id="lossStep">LOSS</b><span>→</span><b id="backward">BACKPROP</b><span>→</span><b id="update">UPDATE</b></div>
+      <div class="code-head"><span>PYTHON · WAS GERADE PASSIERT</span><button id="codeToggle">Code zeigen</button></div>
+      <pre id="code"><code>model = nn.Sequential(
+    nn.Linear(2, hidden_units),
+    nn.ReLU(),
+    nn.Linear(hidden_units, 1)
+)
+
+logits = model(X)                  # FORWARD
+loss = criterion(logits, y)       # LOSS
+optimizer.zero_grad()
+loss.backward()                    # BACKPROP
+optimizer.step()                   # UPDATE</code></pre>
+      <p class="parameters"><span id="parameterCount">17</span> lernbare Parameter</p>
+    </section>
+
+    <section class="break-panel panel">
+      <div><span class="eyebrow danger">BREAK THE AI</span><h2>Was passiert mit schlechten Daten?</h2></div>
+      <div class="break-buttons"><button data-break="noise">Alle Farben vertauschen</button><button data-break="remove">50 % löschen</button><button data-break="imbalance">Ungleichgewicht</button><button data-break="outliers">Ausreißer</button></div>
+    </section>
+  </main>
+  <div id="toast"></div>
+  <footer class="station-footer"><span>PyTorch + Streamlit · <span id="pointCount"></span> · Das Modell bleibt in dieser Browsersitzung.</span><button id="resetVisitor">Nächster Besucher · Zurücksetzen</button></footer>
+  <script src="bridge.js"></script>
+  <script src="app.js"></script>
+  <script src="adapter.js"></script>
+</body>
+</html>

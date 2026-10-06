@@ -1,18 +1,18 @@
 # TRAIN ME · Streamlit Edition
 
-Eine interaktive Neural-Net-App für das Open House: Besucher setzen rote und blaue Punkte, wählen ein neuronales Netz und bringen ihm eine Regel bei. Das Training läuft tatsächlich mit **PyTorch** auf der CPU. Streamlit stellt die deutschsprachige Oberfläche bereit.
+Eine interaktive Neural-Net-App für das Open House: Besucher setzen rote und blaue Punkte, wählen ein neuronales Netz und bringen ihm eine Regel bei. Das Training läuft tatsächlich mit **PyTorch** auf der CPU. Streamlit hostet die **vorhandene HTML-/JavaScript-Oberfläche der Python-Edition** als vollständige Komponente.
 
-Die Oberfläche folgt der Python-Edition: drei Spalten für Trainingsdaten, Netzwerk und Training sowie Tests und Ergebnisse. Darunter liegt der durchgehende Bereich **Break the AI**. Auf schmalen Bildschirmen stehen die Bereiche untereinander.
+Die Originaldateien `index.html`, `app.js`, `style.css` und `simple.css` sind übernommen. Der ursprüngliche Python-Code liegt unverändert in `backend.py`. Zeichnen, Auswählen und Animationen laufen lokal im Browser und erzeugen keine Streamlit-Neustarts. Nur Training, Vorhersagen, Tests und Besucher-Reset kommunizieren mit Python. Details zu den wenigen Hosting-Anpassungen stehen in [UPSTREAM.md](UPSTREAM.md).
 
 ## Was Besucher ausprobieren können
 
 - Aufgaben **Gerade**, **XOR**, **Kreise** oder **Frei** mit eigenen Punkten.
-- Punkte per Maus (Linksklick blau, Rechtsklick rot) oder Touch setzen; alternativ über Koordinaten eingeben.
+- Punkte per Maus setzen: Linksklick blau, Rechtsklick rot; Touch setzt blaue Punkte wie in der Original-App.
 - Lineares Modell, kleines Netz, tiefes Netz oder selbst gewählte Architektur.
 - Lernrate, Aktivierung und Epochen ändern, Training fortsetzen oder neu beginnen.
 - Entscheidungsfläche, Loss und Trainingsgenauigkeit beobachten.
 - 20 ungesehene, anfangs graue Punkte testen und einzelne Vorhersagen untersuchen.
-- Echte Gewichte, Bias-Werte und Neuronenaktivierungen anzeigen.
+- Echte Gewichte und Neuronenaktivierungen im ursprünglichen SVG-Netzwerkdiagramm anzeigen.
 - **Break the AI**: Farben vertauschen, Punkte entfernen, Ungleichgewicht oder Ausreißer erzeugen.
 - Mit **Nächster Besucher · Zurücksetzen** das Experiment neu starten.
 
@@ -50,12 +50,16 @@ Die Abhängigkeiten sind in `requirements.txt` deklariert. Der zusätzliche PyTo
 ## Projektstruktur
 
 ```text
-app.py                     Streamlit-Oberfläche und Session State
-lab.py                     Aufgaben, Sitzungszustand, Training und Tests
-network.py                 PyTorch-Netz aus der bestehenden Python-App
-charts.py                  Netzwerkdiagramm mit Plotly
-frontend/index.html        Lokale Canvas-Komponente für Maus/Touch
-style.css                  Dreispalten-Layout und Gestaltung der Python-Edition
+app.py                     Schlanker Streamlit-Host für die gesamte Original-App
+backend.py                 Unveränderte Kopie von neural net app python/app.py
+session_backend.py         Originalfunktionen mit getrennter Modellablage je Sitzung
+frontend/index.html        Übernommene Originaloberfläche
+frontend/app.js            Originale Interaktion und Canvas-/SVG-Darstellung
+frontend/style.css         Originales Design, unverändert
+frontend/simple.css        Originale Layout-Ergänzungen, unverändert
+frontend/bridge.js         Streamlit-Transport für train/predict/test/reset
+frontend/adapter.js        Kleine Anpassungen für das Hosting
+frontend/streamlit.css     Frame-Einbettung und Besucher-Reset
 requirements.txt           Python-Abhängigkeiten inklusive CPU-Wheel-Index
 .streamlit/config.toml     Design und Server-Konfiguration
 .github/workflows/checks.yml  Automatische Tests auf GitHub
@@ -64,15 +68,16 @@ start.ps1                  Windows-Startskript
 DEPLOYMENT.md              GitHub- und Cloud-Anleitung
 ```
 
-Die Canvas-Komponente ist mitgeliefert und benötigt weder Node.js noch einen Build-Schritt oder externe JavaScript-CDNs. Modelle liegen ausschließlich im `st.session_state` der jeweiligen Sitzung, ohne globalen Modellcache. Punkte und Modelle werden nicht auf Datenträger gespeichert. Beim Cloud-Betrieb werden Eingaben über die Browserverbindung an den Streamlit-Server übertragen. Ein Neuladen oder Serverneustart kann die Sitzung verlieren.
+Die vollständige Komponente ist mitgeliefert und benötigt zur Ausführung weder Node.js noch einen Build-Schritt oder externe JavaScript-CDNs. Der HTTP-Server aus `backend.py` wird nicht gestartet. Modelle liegen im `st.session_state` der jeweiligen Sitzung. Die Originalfunktionen verwenden eine eigene Modellablage und Sperre pro Sitzung. Punkte und Modelle werden nicht auf Datenträger gespeichert. Beim Cloud-Betrieb werden Eingaben für Modellaktionen an den Streamlit-Server übertragen. Ein Neuladen oder Serverneustart kann die Sitzung verlieren.
 
 ## Prüfen
 
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
+node --test tests/test_bridge.cjs
 ```
 
-Die Tests prüfen unter anderem XOR-Lernen, Session-Isolation, Wiederaufnahme und Neustart des Trainings, unveränderte Testdaten, freie Daten ohne erfundene Genauigkeit und die Streamlit-Abläufe. GitHub Actions führt dieselben Tests unter Linux mit Python 3.13 aus.
+Die 15 Python-Tests enthalten die Originaltests und prüfen zusätzlich Sitzungsisolation, die tatsächliche Wiederverwendung der Originalfunktionen und die Verarbeitung einer Anfrage genau einmal. Drei JavaScript-Tests prüfen Antwortzuordnung, Warteschlange, Sperren während laufender Operationen und stabile Frame-Höhe. Node.js wird nur für diese Entwicklertests benötigt. GitHub Actions führt beide Testgruppen aus.
 
 ## Open-House-Ablauf
 
@@ -90,4 +95,4 @@ Starte und teste die Cloud-App vor dem Event auf den vorgesehenen Geräten. Für
 - [Abhängigkeiten auf Community Cloud](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/app-dependencies)
 - [Streamlit Custom Components](https://docs.streamlit.io/develop/concepts/custom-components/components-v1/intro)
 
-Diese Edition übernimmt die Modelllogik der bestehenden `neural net app python` und ersetzt deren separaten HTTP-Server durch Streamlit. Lizenz: MIT, siehe [LICENSE](LICENSE).
+Diese Edition verwendet den Code der bestehenden `neural net app python` direkt und ersetzt dessen HTTP-Transport durch eine Streamlit-Komponente. Lizenz: MIT, siehe [LICENSE](LICENSE).

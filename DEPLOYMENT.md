@@ -68,7 +68,8 @@ Community Cloud übernimmt Änderungen aus dem verbundenen Branch. Abhängigkeit
 | Problem | Lösung |
 | --- | --- |
 | `ModuleNotFoundError` | Prüfe, ob `requirements.txt` im Repository-Hauptverzeichnis liegt. |
-| Canvas fehlt | `frontend/index.html` muss mit hochgeladen werden. |
+| Oberfläche fehlt | Den vollständigen Ordner `frontend/` inklusive aller HTML-, CSS- und JavaScript-Dateien hochladen. |
+| Alte oder ruckelige Oberfläche | App stoppen, mit `streamlit run app.py` neu starten und den Browser vollständig neu laden. |
 | PyTorch-Installation zu groß | Prüfe, ob der CPU-Wheel-Index aus `requirements.txt` übernommen wurde. |
 | Falsche Datei gestartet | Main file path muss `app.py` sein. |
 | Nur eine Klasse vorhanden | Mindestens einen roten und einen blauen Trainingspunkt setzen. |

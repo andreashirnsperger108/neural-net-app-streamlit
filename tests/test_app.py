@@ -1,38 +1,30 @@
 import unittest
 from pathlib import Path
-
 from streamlit.testing.v1 import AppTest
-
 
 class AppTests(unittest.TestCase):
     def app(self):
-        app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / 'app.py'), default_timeout=60)
+        return AppTest.from_file(str(Path(__file__).resolve().parents[1] / 'app.py'), default_timeout=60).run()
+
+    def test_exhibit_loads_without_native_widget_rebuilds(self):
+        app = self.app()
+        self.assertFalse(app.exception)
+        self.assertEqual(len(app.button), 0)
+        self.assertEqual(len(app.radio), 0)
+        self.assertEqual(len(app.get('component_instance')), 1)
+        self.assertFalse(app.session_state['python_backend'].models)
+
+    def test_component_request_trains_once_and_returns_correlated_response(self):
+        app = self.app()
+        app.session_state['train_me_lab'] = {'id': 'one-request', 'operation': 'train', 'payload': {
+            'points': [[-.8, -.8, 0], [.8, .8, 1]], 'config': {'epochs': 10}}}
         app.run()
         self.assertFalse(app.exception)
-        return app
-
-    def button(self, app, label):
-        return next(b for b in app.button if b.label == label)
-
-    def test_train_test_and_reset(self):
-        app = self.app()
-        self.button(app, '▶ TRAIN AI').click().run()
-        self.assertFalse(app.exception)
-        self.assertGreater(app.session_state['experiment'].epochs, 0)
-        self.button(app, '20 FARBLOSE PUNKTE TESTEN').click().run()
-        self.assertFalse(app.exception)
-        self.assertEqual(len(app.session_state['experiment'].results), 20)
-        self.button(app, 'Nächster Besucher · Zurücksetzen').click().run()
-        self.assertFalse(app.exception)
-        self.assertIsNone(app.session_state['experiment'].model)
-
-    def test_empty_task_shows_validation(self):
-        app = self.app()
-        next(s for s in app.radio if s.label == 'Aufgabe').set_value('Frei').run()
-        self.button(app, '▶ TRAIN AI').click().run()
-        self.assertFalse(app.exception)
-        self.assertTrue(app.error)
-
+        self.assertEqual(app.session_state['api_response']['id'], 'one-request')
+        self.assertTrue(app.session_state['api_response']['ok'])
+        self.assertEqual(app.session_state['api_response']['data']['epoch'], 10)
+        app.run()
+        self.assertEqual(app.session_state['python_backend'].models['visitor'][2], 10)
 
 if __name__ == '__main__':
     unittest.main()

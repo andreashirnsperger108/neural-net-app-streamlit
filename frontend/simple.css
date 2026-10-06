@@ -1,0 +1,194 @@
+/* Visitor-friendly layer: the detailed controls remain optional. */
+body { font-size: 17px; }
+
+main {
+  max-width: 1720px;
+  grid-template-columns: minmax(350px, 1.05fr) minmax(410px, 1fr) minmax(350px, .9fr);
+  gap: 18px;
+}
+
+.break-panel { grid-column: 1 / -1; }
+
+.workspace .canvas-wrap {
+  width: 100%;
+  max-width: 520px;
+  margin-inline: auto;
+}
+
+.panel { padding: 26px; }
+.step-title h2 { font-size: 26px; }
+.step-title p { font-size: 16px; line-height: 1.35; }
+.step-title > span { font-size: 25px; }
+button, select { font-size: 15px; }
+.presets > span, .choice-label { font-size: 13px; }
+.legend { font-size: 14px; }
+
+.choice-label {
+  font: 800 10px monospace;
+  letter-spacing: .1em;
+}
+
+.model-choice {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.model-choice button {
+  padding: 14px 6px;
+  box-shadow: none;
+  font-size: 17px;
+}
+
+.model-choice button.active {
+  background: var(--ink);
+  color: white;
+}
+
+.model-choice small {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.presets button.active {
+  background: var(--ink);
+  color: white;
+}
+
+.controls #network {
+  position: relative;
+  height: 390px;
+  margin-bottom: 8px;
+  overflow: hidden;
+  background: linear-gradient(#fffdf8dd, #eef5f1);
+}
+
+#network svg {
+  width: 100%;
+  height: 100%;
+}
+
+.net-edge {
+  opacity: .52;
+  transition: stroke .35s, stroke-width .35s, opacity .35s;
+}
+
+.net-node {
+  stroke: var(--ink);
+  stroke-width: 2;
+  transition: fill .35s, transform .25s;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.net-node.signal {
+  transform: scale(1.45);
+  filter: drop-shadow(0 0 5px var(--yellow));
+}
+
+#network.training .net-node {
+  animation: thinking .8s infinite alternate;
+}
+
+@keyframes thinking {
+  from { opacity: .45; }
+  to { opacity: 1; }
+}
+
+.net-label {
+  fill: #657076;
+  font: 800 14px monospace;
+  text-anchor: middle;
+}
+
+.architecture-hint {
+  min-height: 44px;
+  margin: 0 0 12px;
+  color: #526067;
+  font-size: 16px;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.advanced {
+  margin-top: 16px;
+  padding-top: 11px;
+  border-top: 1px solid var(--line);
+}
+
+.advanced summary {
+  cursor: pointer;
+  color: #657076;
+  font-size: 15px;
+  font-weight: 750;
+}
+
+.advanced label { margin: 14px 0; }
+
+.prediction-card {
+  margin-bottom: 13px;
+  padding: 13px;
+  border: 2px solid var(--ink);
+  background: var(--yellow);
+}
+
+.prediction-card small,
+.prediction-card span {
+  display: block;
+  font: 700 14px monospace;
+}
+
+.prediction-card strong {
+  display: block;
+  margin: 4px 0;
+  font-size: 30px;
+}
+
+.prediction-card.empty { background: #eef1ed; color: #657076; }
+.prediction-card.blue { background: #d7ebfc; }
+.prediction-card.red { background: #f8dfe0; }
+.metrics small { font-size: 9px; }
+
+.test-button {
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 14px;
+  background: var(--mint);
+  font-size: 19px;
+}
+
+.test-button:disabled {
+  cursor: not-allowed;
+  opacity: .45;
+  transform: none;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.test-card {
+  min-height: 54px;
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  border-left: 5px solid var(--ink);
+  background: #eef1ed;
+}
+
+.test-card strong,
+.test-card span { display: block; }
+.test-card strong { font-size: 16px; }
+.test-card span { margin-top: 3px; color: #657076; font-size: 15px; }
+.test-card.success { border-color: #20a36b; background: #dff5e9; }
+.test-card.mixed { border-color: var(--red); background: #f8dfe0; }
+
+.metrics small { font-size: 12px !important; }
+.metrics strong { font-size: 34px; }
+.code-head { font-size: 12px; }
+pre { font-size: 14px; }
+.parameters { font-size: 14px; }
+.flow { font-size: 12px; }
+
+@media (max-width: 1150px) {
+  main { grid-template-columns: 1fr; }
+  .results, .break-panel { grid-column: 1; }
+}
