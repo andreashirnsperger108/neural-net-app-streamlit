@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{margin:0;font:14px system-ui;color:#17253c;background:#fff}canvas{display:block;width:100%;aspect-ratio:1;border-radius:16px;touch-action:none;cursor:crosshair}p{margin:8px 0;color:#56657a}canvas:focus{outline:3px solid #15b89b}
+</style></head><body>
+<canvas id="plot" width="600" height="600" tabindex="0" aria-label="Trainingsfeld. Klicken setzt einen Punkt; im Prüfmodus wird die Vorhersage untersucht."></canvas>
+<p id="help"></p>
+<script>
+const canvas=document.getElementById('plot'), ctx=canvas.getContext('2d');
+let args={}, pending=false;
+function send(type,data){window.parent.postMessage({isStreamlitMessage:true,type,...data},'*')}
+function draw(){
+ ctx.fillStyle='#f3f6fb';ctx.fillRect(0,0,600,600);
+ const grid=args.grid||[],n=args.grid_size||45;
+ if(grid.length){for(let row=0;row<n;row++)for(let col=0;col<n;col++){
+  const p=grid[row*n+col];ctx.fillStyle=`rgb(${Math.round(70+170*p)},${Math.round(160-70*p)},${Math.round(225-105*p)})`;
+  ctx.globalAlpha=.38;ctx.fillRect(col*600/n,row*600/n,600/n+1,600/n+1)}ctx.globalAlpha=1}
+ ctx.strokeStyle='#bcc9da';ctx.lineWidth=1;
+ for(let a=0;a<=600;a+=150){ctx.beginPath();ctx.moveTo(a,0);ctx.lineTo(a,600);ctx.moveTo(0,a);ctx.lineTo(600,a);ctx.stroke()}
+ function point(x,y,color,r,outline){ctx.beginPath();ctx.arc((x+1)*300,(1-y)*300,r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=outline||'#fff';ctx.stroke()}
+ for(const [x,y,l] of args.points||[])point(x,y,l?'#eb4656':'#1676d2',7);
+ const results=args.results||[];
+ if(args.show_tests)for(let i=0;i<(args.tests||[]).length;i++){
+  const [x,y]=args.tests[i],r=results[i];point(x,y,r?(r.predicted?'#eb4656':'#1676d2'):'#8b95a5',10,r?.correct===false?'#111827':'#fff');
+  ctx.fillStyle='#17253c';ctx.font='bold 12px system-ui';ctx.fillText(i+1,(x+1)*300+12,(1-y)*300-8)
+ }
+ if(args.mode==='inspect' && args.model_ready){const [x,y]=args.selected||[0,0];point(x,y,'#ffce4a',5,'#17253c')}
+ document.getElementById('help').textContent=args.mode==='draw'?'Klicke oder tippe ins Feld: '+(args.label?'roten':'blauen')+' Punkt setzen.':'Klicke auf einen Testpunkt oder eine beliebige Stelle, um die KI zu befragen.';
+ send('streamlit:setFrameHeight',{height:canvas.getBoundingClientRect().height+45});
+}
+window.addEventListener('message',e=>{if(e.source!==window.parent||e.data.type!=='streamlit:render')return;args=e.data.args;pending=false;draw()});
+canvas.addEventListener('pointerdown',e=>{
+ if(pending||args.disabled)return;const rect=canvas.getBoundingClientRect();
+ let x=Math.max(-1,Math.min(1,(e.clientX-rect.left)/rect.width*2-1)),y=Math.max(-1,Math.min(1,1-(e.clientY-rect.top)/rect.height*2));
+ if(args.mode==='inspect' && args.show_tests){let distance=.07;for(const p of args.tests||[]){const d=Math.hypot(x-p[0],y-p[1]);if(d<distance){x=p[0];y=p[1];distance=d}}}
+ pending=true;send('streamlit:setComponentValue',{value:{id:crypto.randomUUID(),revision:args.revision,x,y,label:args.label,mode:args.mode},dataType:'json'});
+});
+new ResizeObserver(draw).observe(canvas);
+send('streamlit:componentReady',{apiVersion:1});
+</script></body></html>

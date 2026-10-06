@@ -1,0 +1,7 @@
+# CPU wheels keep Community Cloud free of large CUDA dependencies.
+--extra-index-url https://download.pytorch.org/whl/cpu
+streamlit>=1.56,<2
+torch>=2.8,<3
+numpy>=2.2,<3
+pandas>=2.2,<4
+plotly>=6,<7
