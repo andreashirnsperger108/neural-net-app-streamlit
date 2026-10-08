@@ -1,87 +1,240 @@
 <!doctype html>
 <html lang="de">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>TRAIN ME — Neural Network Lab</title>
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="simple.css">
-  <link rel="stylesheet" href="streamlit.css">
-</head>
-<body>
-  <header>
-    <div><span class="eyebrow">INTERACTIVE AI LAB</span><h1>TRAIN <i>ME</i></h1></div>
-    <p>Kannst du einem neuronalen Netz eine Regel beibringen?</p>
-  </header>
-  <main>
-    <section class="workspace panel">
-      <div class="step-title"><span>01</span><div><h2>Wähle eine Aufgabe</h2><p id="canvasHelp">Die farbigen Punkte sind Beispiele für die KI.</p></div></div>
-      <div class="canvas-wrap">
-        <canvas id="plot" width="700" height="700"></canvas>
-        <div id="emptyHint">Klicke ins Feld<br><small>und erschaffe Trainingsdaten</small></div>
-        <div class="legend"><b class="blue-dot"></b> Blau <b class="red-dot"></b> Rot</div>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TRAIN ME — Neural Network Lab</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="streamlit.css" />
+  </head>
+  <body>
+    <!-- Exhibit title and the question that introduces the visitor activity. -->
+    <header>
+      <div>
+        <span class="eyebrow">INTERACTIVE AI LAB</span>
+        <h1>
+          TRAIN
+          <i>ME</i>
+        </h1>
       </div>
-      <div class="toolbar">
-        <button id="editData">✎ Eigene Punkte ergänzen</button>
-        <button id="undo">↶ Rückgängig</button><button id="clear">Leeren</button>
-      </div>
-      <div class="presets"><span>AUFGABE</span><button data-preset="linear">Gerade</button><button class="active" data-preset="xor">XOR</button><button data-preset="circle">Kreise</button><button data-preset="free">Frei</button></div>
-    </section>
+      <p>Kannst du einem neuronalen Netz eine Regel beibringen?</p>
+    </header>
+    <main>
+      <!-- Step 1: select a rule or draw labelled examples on the training canvas. -->
+      <section class="workspace panel">
+        <div class="step-title">
+          <span>01</span>
+          <div>
+            <h2>Wähle eine Aufgabe</h2>
+            <p id="canvasHelp">
+              Die farbigen Punkte sind Beispiele für die KI.
+            </p>
+          </div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="plot" width="700" height="700"></canvas>
+          <div id="emptyHint">
+            Klicke ins Feld
+            <br />
+            <small>und erschaffe Trainingsdaten</small>
+          </div>
+          <div class="legend">
+            <b class="blue-dot"></b>
+            Blau
+            <b class="red-dot"></b>
+            Rot
+          </div>
+        </div>
+        <div class="toolbar">
+          <button id="editData">✎ Eigene Punkte ergänzen</button>
+          <button id="undo">↶ Rückgängig</button>
+          <button id="clear">Leeren</button>
+        </div>
+        <div class="presets">
+          <span>AUFGABE</span>
+          <button data-preset="linear">Gerade</button>
+          <button class="active" data-preset="xor">XOR</button>
+          <button data-preset="circle">Kreise</button>
+          <button data-preset="free">Frei</button>
+        </div>
+      </section>
 
-    <section class="controls panel">
-      <div class="step-title"><span>02</span><div><h2>Trainiere die KI</h2><p>Wähle ein Modell und drücke den großen Knopf.</p></div></div>
-      <p class="choice-label">ARCHITEKTUR</p>
-      <div class="model-choice"><button data-model="linear">Linear<small>2 → 1</small></button><button class="active" data-model="small">Kleines Netz<small>2 → 4 → 1</small></button><button data-model="large">Tiefes Netz<small>2 → 8 → 8 → 1</small></button></div>
-      <div id="network" aria-label="Netzwerk-Architektur"></div>
-      <p id="architectureHint" class="architecture-hint">Eine versteckte Schicht kann nichtlineare Grenzen lernen.</p>
-      <button id="train" class="train-button"><span>▶</span> TRAIN AI</button>
-      <details class="advanced"><summary>Für Neugierige: Einstellungen verändern</summary>
-        <label>Versteckte Schichten <output id="layersOut">1</output><input id="layers" type="range" min="0" max="3" value="1"></label>
-        <label>Neuronen pro Schicht <output id="unitsOut">4</output><input id="units" type="range" min="1" max="32" value="4"></label>
-        <label>Lernrate <output id="lrOut">0.03</output><input id="lr" type="range" min="-4" max="0" step="0.1" value="-1.52"></label>
-        <label>Epochen <output id="epochsOut">100</output><input id="epochs" type="range" min="10" max="500" step="10" value="100"></label>
-        <label class="select-label">Aktivierung<select id="activation"><option value="relu">ReLU</option><option value="tanh">Tanh</option></select></label>
-        <label class="switch"><input id="restart" type="checkbox"><span></span> Training immer neu beginnen</label>
-      </details>
-    </section>
+      <!-- Step 2: choose a model. app.js generates its SVG diagram in #network. -->
+      <section class="controls panel">
+        <div class="step-title">
+          <span>02</span>
+          <div>
+            <h2>Trainiere die KI</h2>
+            <p>Wähle ein Modell und drücke den großen Knopf.</p>
+          </div>
+        </div>
+        <p class="choice-label">ARCHITEKTUR</p>
+        <div class="model-choice">
+          <button data-model="linear">
+            Linear
+            <small>2 → 1</small>
+          </button>
+          <button class="active" data-model="small">
+            Kleines Netz
+            <small>2 → 4 → 1</small>
+          </button>
+          <button data-model="large">
+            Tiefes Netz
+            <small>2 → 8 → 8 → 1</small>
+          </button>
+        </div>
+        <div id="network" aria-label="Netzwerk-Architektur"></div>
+        <p id="architectureHint" class="architecture-hint">
+          Eine versteckte Schicht kann nichtlineare Grenzen lernen.
+        </p>
+        <button id="train" class="train-button">
+          <span>▶</span>
+          TRAIN AI
+        </button>
+        <!-- Defaults and slider bounds match the settings submitted to Python.
+           The learning-rate slider stores a base-10 exponent, not a direct rate. -->
+        <details class="advanced">
+          <summary>Für Neugierige: Einstellungen verändern</summary>
+          <label>
+            Versteckte Schichten
+            <output id="layersOut">1</output>
+            <input id="layers" type="range" min="0" max="3" value="1" />
+          </label>
+          <label>
+            Neuronen pro Schicht
+            <output id="unitsOut">4</output>
+            <input id="units" type="range" min="1" max="32" value="4" />
+          </label>
+          <label>
+            Lernrate
+            <output id="lrOut">0.03</output>
+            <input
+              id="lr"
+              type="range"
+              min="-4"
+              max="0"
+              step="0.1"
+              value="-1.52"
+            />
+          </label>
+          <label>
+            Epochen
+            <output id="epochsOut">100</output>
+            <input
+              id="epochs"
+              type="range"
+              min="10"
+              max="500"
+              step="10"
+              value="100"
+            />
+          </label>
+          <label class="select-label">
+            Aktivierung
+            <select id="activation">
+              <option value="relu">ReLU</option>
+              <option value="tanh">Tanh</option>
+            </select>
+          </label>
+          <label class="switch">
+            <input id="restart" type="checkbox" />
+            <span></span>
+            Training immer neu beginnen
+          </label>
+        </details>
+      </section>
 
-    <section class="results panel">
-      <div class="step-title"><span>03</span><div><h2>Teste mit neuen Daten</h2><p>Diese Punkte hat die KI beim Lernen nicht gesehen.</p></div></div>
-      <button id="testButton" class="test-button" disabled>20 FARBLOSE PUNKTE TESTEN</button>
-      <div id="testCard" class="test-card"><strong>Erst trainieren, dann testen.</strong><span>Die Punkte erscheinen grau. Danach entscheidet die KI über ihre Farbe.</span></div>
-      <div id="predictionCard" class="prediction-card empty"><small>VORHERSAGE</small><strong>Noch keinen Punkt ausgewählt</strong><span>Die KI verrät Farbe und Sicherheit.</span></div>
-      <div class="metrics">
-        <article><small>EPOCH</small><strong id="epoch">—</strong></article>
-        <article><small>LOSS</small><strong id="loss">—</strong></article>
-        <article><small>TRAINING RICHTIG</small><strong id="accuracy">—</strong></article>
-        <article><small>NEUE DATEN RICHTIG</small><strong id="testAccuracy">—</strong></article>
-      </div>
-      <canvas id="lossChart" width="600" height="180"></canvas>
-      <div class="flow"><b id="forward">FORWARD</b><span>→</span><b id="lossStep">LOSS</b><span>→</span><b id="backward">BACKPROP</b><span>→</span><b id="update">UPDATE</b></div>
-      <div class="code-head"><span>PYTHON · WAS GERADE PASSIERT</span><button id="codeToggle">Code zeigen</button></div>
-      <pre id="code"><code>model = nn.Sequential(
-    nn.Linear(2, hidden_units),
-    nn.ReLU(),
-    nn.Linear(hidden_units, 1)
-)
+      <!-- Step 3: predict unseen points, inspect activations, and display metrics. -->
+      <section class="results panel">
+        <div class="step-title">
+          <span>03</span>
+          <div>
+            <h2>Teste mit neuen Daten</h2>
+            <p>Diese Punkte hat die KI beim Lernen nicht gesehen.</p>
+          </div>
+        </div>
+        <button id="testButton" class="test-button" disabled>
+          20 FARBLOSE PUNKTE TESTEN
+        </button>
+        <div id="testCard" class="test-card">
+          <strong>Erst trainieren, dann testen.</strong>
+          <span>
+            Die Punkte erscheinen grau. Danach entscheidet die KI über ihre
+            Farbe.
+          </span>
+        </div>
+        <div id="predictionCard" class="prediction-card empty">
+          <small>VORHERSAGE</small>
+          <strong>Noch keinen Punkt ausgewählt</strong>
+          <span>Die KI verrät Farbe und Sicherheit.</span>
+        </div>
+        <div class="metrics">
+          <article>
+            <small>EPOCH</small>
+            <strong id="epoch">—</strong>
+          </article>
+          <article>
+            <small>LOSS</small>
+            <strong id="loss">—</strong>
+          </article>
+          <article>
+            <small>TRAINING RICHTIG</small>
+            <strong id="accuracy">—</strong>
+          </article>
+          <article>
+            <small>NEUE DATEN RICHTIG</small>
+            <strong id="testAccuracy">—</strong>
+          </article>
+        </div>
+        <canvas id="lossChart" width="600" height="180"></canvas>
+        <div class="flow">
+          <b id="forward">FORWARD</b>
+          <span>→</span>
+          <b id="lossStep">LOSS</b>
+          <span>→</span>
+          <b id="backward">BACKPROP</b>
+          <span>→</span>
+          <b id="update">UPDATE</b>
+        </div>
+        <div class="code-head">
+          <span>PYTHON · WAS GERADE PASSIERT</span>
+          <button id="codeToggle">Code zeigen</button>
+        </div>
+        <!-- app.js fills this code block from the selected architecture and settings. -->
+        <pre id="code"><code id="codeContent"></code></pre>
+        <p class="parameters">
+          <span id="parameterCount">17</span>
+          lernbare Parameter
+        </p>
+      </section>
 
-logits = model(X)                  # FORWARD
-loss = criterion(logits, y)       # LOSS
-optimizer.zero_grad()
-loss.backward()                    # BACKPROP
-optimizer.step()                   # UPDATE</code></pre>
-      <p class="parameters"><span id="parameterCount">17</span> lernbare Parameter</p>
-    </section>
-
-    <section class="break-panel panel">
-      <div><span class="eyebrow danger">BREAK THE AI</span><h2>Was passiert mit schlechten Daten?</h2></div>
-      <div class="break-buttons"><button data-break="noise">Alle Farben vertauschen</button><button data-break="remove">50 % löschen</button><button data-break="imbalance">Ungleichgewicht</button><button data-break="outliers">Ausreißer</button></div>
-    </section>
-  </main>
-  <div id="toast"></div>
-  <footer class="station-footer"><span>PyTorch + Streamlit · <span id="pointCount"></span> · Das Modell bleibt in dieser Browsersitzung.</span><button id="resetVisitor">Nächster Besucher · Zurücksetzen</button></footer>
-  <script src="bridge.js"></script>
-  <script src="app.js"></script>
-  <script src="adapter.js"></script>
-</body>
+      <!-- Controlled training-data changes illustrate the effect of data quality. -->
+      <section class="break-panel panel">
+        <div>
+          <span class="eyebrow danger">BREAK THE AI</span>
+          <h2>Was passiert mit schlechten Daten?</h2>
+        </div>
+        <div class="break-buttons">
+          <button data-break="noise">Alle Farben vertauschen</button>
+          <button data-break="remove">50 % löschen</button>
+          <button data-break="imbalance">Ungleichgewicht</button>
+          <button data-break="outliers">Ausreißer</button>
+        </div>
+      </section>
+    </main>
+    <div id="toast"></div>
+    <!-- Load after the markup so every element is available to the UI controller. -->
+    <!-- Streamlit keeps this component alive while model requests are processed. -->
+    <footer class="station-footer">
+      <span>
+        PyTorch + Streamlit ·
+        <span id="pointCount"></span>
+        · Das Modell bleibt in dieser Browsersitzung.
+      </span>
+      <button id="resetVisitor">Nächster Besucher · Zurücksetzen</button>
+    </footer>
+    <script src="bridge.js"></script>
+    <script src="app.js"></script>
+    <script src="adapter.js"></script>
+  </body>
 </html>

@@ -20,7 +20,9 @@ Die App eignet sich zum Selbstlernen, für Unterricht und Lehrveranstaltungen so
 - Lernrate, Aktivierung und Epochen ändern, Training fortsetzen oder neu beginnen.
 - Entscheidungsfläche, Loss und Trainingsgenauigkeit beobachten.
 - 20 ungesehene, anfangs graue Punkte testen und einzelne Vorhersagen untersuchen.
-- Echte Gewichte und Neuronenaktivierungen im ursprünglichen SVG-Netzwerkdiagramm anzeigen.
+- Echte Gewichte und Neuronenaktivierungen im vergrößerten, an die vorhandene Fläche angepassten SVG-Netzwerkdiagramm anzeigen.
+- Einen dynamischen PyTorch-Codeausschnitt passend zu Schichten, Neuronen, Aktivierung, Lernrate und Epochen ansehen.
+- Gut lesbare Beschriftungen und eine Erklärung, die der tatsächlich ausgewählten Architektur folgt.
 - **Break the AI**: Farben vertauschen, Punkte entfernen, Ungleichgewicht oder Ausreißer erzeugen.
 - Das Experiment vollständig neu starten; der Reset-Knopf heißt in der Oberfläche **Nächster Besucher · Zurücksetzen**.
 
@@ -75,7 +77,6 @@ session_backend.py         Originalfunktionen mit getrennter Modellablage je Sit
 frontend/index.html        Übernommene Originaloberfläche
 frontend/app.js            Originale Interaktion und Canvas-/SVG-Darstellung
 frontend/style.css         Originales Design, unverändert
-frontend/simple.css        Originale Layout-Ergänzungen, unverändert
 frontend/bridge.js         Streamlit-Transport für train/predict/test/reset
 frontend/adapter.js        Kleine Anpassungen für das Hosting
 frontend/streamlit.css     Frame-Einbettung und Reset-Fußzeile
@@ -87,7 +88,7 @@ start.ps1                  Windows-Startskript
 DEPLOYMENT.md              GitHub- und Cloud-Anleitung
 ```
 
-Die Originaldateien `index.html`, `app.js`, `style.css` und `simple.css` sind übernommen. Der ursprüngliche Python-Code liegt unverändert in `backend.py`. Zeichnen, Auswählen und Animationen laufen lokal im Browser und erzeugen keine Streamlit-Neustarts. Nur Training, Vorhersagen, Tests und Reset kommunizieren mit Python. Details zu den Hosting-Anpassungen stehen in [UPSTREAM.md](UPSTREAM.md).
+Die aktuelle Python-Oberfläche aus `index.html`, `app.js` und der zusammengeführten `style.css` ist übernommen. Der ursprüngliche Python-Code liegt unverändert in `backend.py`. Zeichnen, Auswählen und Animationen laufen lokal im Browser und erzeugen keine Streamlit-Neustarts. Nur Training, Vorhersagen, Tests und Reset kommunizieren mit Python. Details zu den Hosting-Anpassungen stehen in [UPSTREAM.md](UPSTREAM.md).
 
 Die vollständige Komponente ist mitgeliefert und benötigt zur Ausführung weder Node.js noch einen Build-Schritt oder externe JavaScript-CDNs. Der HTTP-Server aus `backend.py` wird nicht gestartet. Modelle liegen im `st.session_state` der jeweiligen Sitzung. Die Originalfunktionen verwenden eine eigene Modellablage und Sperre pro Sitzung.
 

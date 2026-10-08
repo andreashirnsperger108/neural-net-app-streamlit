@@ -1,12 +1,11 @@
 # Direkte Wiederverwendung der Python-App
 
-Quelle: das benachbarte Projekt `neural net app python`, übernommen am 6. Oktober 2026. Dieses Repository enthält alle erforderlichen Dateien und benötigt beim Deployment keinen Zugriff auf das Quellprojekt.
+Quelle: das benachbarte Projekt `neural net app python`, zuletzt synchronisiert am 8. Oktober 2026. Dieses Repository enthält alle erforderlichen Dateien und benötigt beim Deployment keinen Zugriff auf das Quellprojekt.
 
 | Originaldatei | Datei in diesem Repository | Anpassung |
 | --- | --- | --- |
 | `app.py` | `backend.py` | Keine: vollständiger Originalcode. Der HTTP-Server wird nicht gestartet. |
-| `web/style.css` | `frontend/style.css` | Keine. |
-| `web/simple.css` | `frontend/simple.css` | Keine. |
+| `web/style.css` | `frontend/style.css` | Keine: enthält jetzt auch die früheren Layout-Ergänzungen und alle Schriftgrößen. |
 | `web/index.html` | `frontend/index.html` | Zusätzliche Transport-/Adapter-Skripte und Besucher-Reset im Footer. |
 | `web/app.js` | `frontend/app.js` | Drei HTTP-Aufrufe durch Streamlit-Transport ersetzt. Die bestehende Testanimation wird bis zu ihrem Ende abgewartet. |
 | `tests/test_network.py` | `tests/test_original_network.py` | Import von `backend` statt `app`. |

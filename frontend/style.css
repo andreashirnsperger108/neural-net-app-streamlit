@@ -1,1 +1,864 @@
-:root{--ink:#172126;--paper:#f4f0e7;--card:#fffdf8;--blue:#1276d2;--red:#ef4550;--mint:#bcebdd;--line:#ccd2ce;--yellow:#ffd849}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,Segoe UI,Arial,sans-serif}header{max-width:1500px;margin:auto;padding:28px 36px 18px;display:flex;justify-content:space-between;align-items:end;border-bottom:2px solid var(--ink)}header h1{font-size:clamp(40px,6vw,86px);line-height:.83;margin:8px 0 0;letter-spacing:-.07em}header h1 i{color:var(--red);font-style:normal}header p{font-size:18px;max-width:380px;font-weight:600}.eyebrow{font:800 12px/1 monospace;letter-spacing:.18em;background:var(--yellow);padding:6px 9px}.eyebrow.danger{background:var(--red);color:white}main{max-width:1500px;margin:0 auto;padding:24px 36px 50px;display:grid;grid-template-columns:minmax(400px,1.45fr) minmax(290px,.65fr) minmax(340px,.9fr);gap:18px}.panel{background:var(--card);border:2px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:20px}.step-title{display:flex;gap:13px;align-items:center;margin-bottom:16px}.step-title>span{font:900 20px monospace;background:var(--ink);color:white;padding:8px}.step-title h2{margin:0;font-size:20px}.step-title p{margin:2px 0 0;color:#657076;font-size:13px}.canvas-wrap{position:relative;aspect-ratio:1;border:2px solid var(--ink);background:#eef1ed}.canvas-wrap canvas{width:100%;height:100%;display:block;cursor:crosshair}.legend{position:absolute;bottom:8px;left:8px;background:#fffef3dd;padding:6px 8px;font-size:11px;display:flex;gap:7px;align-items:center}.blue-dot,.red-dot{width:10px;height:10px;border-radius:50%;background:var(--blue)}.red-dot{background:var(--red)}.ring{width:11px;height:11px;border:2px solid var(--ink);border-radius:50%}#emptyHint{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none;text-transform:uppercase;font-weight:900;font-size:19px;color:#687277}#emptyHint small{font-size:11px}.toolbar,.presets{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap}button,select{font:700 13px inherit;background:white;border:1.5px solid var(--ink);padding:9px 12px;cursor:pointer;box-shadow:2px 2px 0 var(--ink)}button:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--ink)}button:active{transform:translate(1px,1px);box-shadow:none}.segmented{display:flex;margin-right:auto}.segmented button{box-shadow:none}.segmented .active{background:var(--ink);color:white}.presets>span{font:800 10px monospace;letter-spacing:.1em;margin-right:auto}.presets button{padding:6px 9px}.controls label{display:grid;grid-template-columns:1fr auto;gap:7px;margin:17px 0;font-weight:750;font-size:13px}.controls label input{grid-column:1/-1;width:100%;accent-color:var(--red)}output{font:800 13px monospace;background:var(--mint);padding:2px 6px}.select-label{align-items:center}.select-label select{min-width:100px}.select-label select{grid-column:2;grid-row:1}.controls #network{height:92px;border-block:1px solid var(--line);margin:20px 0;display:flex;align-items:center;justify-content:center;gap:20px}.layer{display:flex;flex-direction:column;gap:3px;align-items:center}.node{width:9px;height:9px;border:1.5px solid var(--ink);border-radius:50%;background:var(--mint)}.node.more{border:0;width:auto;font-size:10px}.connector{height:2px;width:18px;background:var(--ink)}.train-button{width:100%;font-size:18px;padding:15px;background:var(--yellow);box-shadow:4px 4px 0 var(--ink)}.train-button.loading{background:var(--mint);pointer-events:none}.controls .switch{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;margin-top:13px}.switch input{width:auto!important}.metrics{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line)}.metrics article{padding:12px;border:1px solid var(--line)}.metrics small{display:block;font:700 10px monospace;color:#657076}.metrics strong{font:800 26px monospace}#lossChart{width:100%;height:125px;margin-top:16px}.flow{font:700 9px monospace;display:flex;justify-content:space-between;align-items:center;margin:8px 0 17px}.flow b{padding:5px}.flow b.active{background:var(--yellow)}.code-head{display:flex;justify-content:space-between;align-items:center;font:700 9px monospace;border-bottom:1px solid var(--line);padding-bottom:6px}.code-head button{padding:4px;font-size:10px;box-shadow:none}pre{font:12px/1.55 Consolas,monospace;overflow:auto;background:#192326;color:#dcebe5;padding:14px;margin:0;display:none}pre.show{display:block}.parameters{text-align:right;font:11px monospace;color:#657076}.break-panel{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:20px;background:#f8dfe0}.break-panel h2{margin:10px 0 0}.break-buttons{display:flex;gap:10px;flex-wrap:wrap}.break-buttons button{background:white}.break-buttons button:hover{background:var(--red);color:white}#toast{position:fixed;left:50%;bottom:25px;transform:translateX(-50%) translateY(100px);background:var(--ink);color:white;padding:12px 20px;font-weight:700;transition:.25s;z-index:5}#toast.show{transform:translateX(-50%) translateY(0)}@media(max-width:1050px){main{grid-template-columns:1.2fr .8fr}.results{grid-column:1/-1}.break-panel{grid-column:1/-1}}@media(max-width:700px){header{display:block;padding:22px}main{display:block;padding:16px}.panel{margin-bottom:16px}.break-panel{display:block}.break-buttons{margin-top:18px}.workspace,.controls,.results{width:100%}}
+/* Shared colors: changing a variable updates all styles that reference it. */
+:root {
+  --ink: #172126;
+  --paper: #f4f0e7;
+  --card: #fffdf8;
+  --blue: #1276d2;
+  --red: #ef4550;
+  --mint: #bcebdd;
+  --line: #ccd2ce;
+  --yellow: #ffd849;
+}
+
+/* Base document sizing and typography. */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: Inter,Segoe UI,Arial,sans-serif;
+}
+
+/* Page header and exhibit title. */
+header {
+  max-width: 1500px;
+  margin: auto;
+  padding: 28px 36px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  border-bottom: 2px solid var(--ink);
+}
+
+header h1 {
+  font-size: clamp(40px,6vw,86px);
+  line-height: .83;
+  margin: 8px 0 0;
+  letter-spacing: -.07em;
+}
+
+header h1 i {
+  color: var(--red);
+  font-style: normal;
+}
+
+header p {
+  font-size: 24px;
+  max-width: 380px;
+  font-weight: 600;
+}
+
+.eyebrow {
+  font: 800 12px/1 monospace;
+  letter-spacing: .18em;
+  background: var(--yellow);
+  padding: 6px 9px;
+}
+
+header .eyebrow {
+  font-size: 14px;
+}
+
+.eyebrow.danger {
+  background: var(--red);
+  color: white;
+}
+
+/* Main layout: data, training controls, and prediction results. */
+main {
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 24px 36px 50px;
+  display: grid;
+  grid-template-columns: minmax(400px,1.45fr) minmax(290px,.65fr) minmax(340px,.9fr);
+  gap: 18px;
+}
+
+.panel {
+  background: var(--card);
+  border: 2px solid var(--ink);
+  box-shadow: 5px 5px 0 var(--ink);
+  padding: 20px;
+}
+
+.step-title {
+  display: flex;
+  gap: 13px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.step-title>span {
+  font: 900 20px monospace;
+  background: var(--ink);
+  color: white;
+  padding: 8px;
+}
+
+.step-title h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.step-title p {
+  margin: 2px 0 0;
+  color: #657076;
+  font-size: 13px;
+}
+
+/* Training canvas, empty-state hint, and point-color legend. */
+.canvas-wrap {
+  position: relative;
+  aspect-ratio: 1;
+  border: 2px solid var(--ink);
+  background: #eef1ed;
+}
+
+.canvas-wrap canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: crosshair;
+}
+
+.legend {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  background: #fffef3dd;
+  padding: 6px 8px;
+  font-size: 11px;
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+
+.blue-dot,.red-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--blue);
+}
+
+.red-dot {
+  background: var(--red);
+}
+
+.ring {
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+}
+
+#emptyHint {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  pointer-events: none;
+  text-transform: uppercase;
+  font-weight: 900;
+  font-size: 19px;
+  color: #687277;
+}
+
+#emptyHint small {
+  font-size: 11px;
+}
+
+.toolbar,.presets {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* Shared controls and interaction states. */
+button,select {
+  font: 700 13px inherit;
+  background: white;
+  border: 1.5px solid var(--ink);
+  padding: 9px 12px;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+button:hover {
+  transform: translate(-1px,-1px);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+button:active {
+  transform: translate(1px,1px);
+  box-shadow: none;
+}
+
+.segmented {
+  display: flex;
+  margin-right: auto;
+}
+
+.segmented button {
+  box-shadow: none;
+}
+
+.segmented .active {
+  background: var(--ink);
+  color: white;
+}
+
+.presets>span {
+  font: 800 10px monospace;
+  letter-spacing: .1em;
+  margin-right: auto;
+}
+
+.presets button {
+  padding: 6px 9px;
+}
+
+/* Model settings and range-slider labels. */
+.controls label {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 7px;
+  margin: 17px 0;
+  font-weight: 750;
+  font-size: 13px;
+}
+
+.controls label input {
+  grid-column: 1/-1;
+  width: 100%;
+  accent-color: var(--red);
+}
+
+output {
+  font: 800 13px monospace;
+  background: var(--mint);
+  padding: 2px 6px;
+}
+
+.select-label {
+  align-items: center;
+}
+
+.select-label select {
+  min-width: 100px;
+}
+
+.select-label select {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.controls #network {
+  height: 92px;
+  border-block: 1px solid var(--line);
+  margin: 20px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+
+.layer {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  align-items: center;
+}
+
+.node {
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--mint);
+}
+
+.node.more {
+  border: 0;
+  width: auto;
+  font-size: 10px;
+}
+
+.connector {
+  height: 2px;
+  width: 18px;
+  background: var(--ink);
+}
+
+.train-button {
+  width: 100%;
+  font-size: 18px;
+  padding: 15px;
+  background: var(--yellow);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.train-button.loading {
+  background: var(--mint);
+  pointer-events: none;
+}
+
+.controls .switch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 500;
+  margin-top: 13px;
+}
+
+.switch input {
+  width: auto!important;
+}
+
+/* Training metrics, loss chart, and explanatory code display. */
+.metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid var(--line);
+}
+
+.metrics article {
+  padding: 12px;
+  border: 1px solid var(--line);
+}
+
+.metrics small {
+  display: block;
+  font: 700 14px monospace;
+  color: #657076;
+}
+
+.metrics strong {
+  font: 800 26px monospace;
+}
+
+#lossChart {
+  width: 100%;
+  height: 125px;
+  margin-top: 16px;
+}
+
+.flow {
+  font: 700 9px monospace;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 8px 0 17px;
+}
+
+.flow b {
+  padding: 5px;
+}
+
+.flow b.active {
+  background: var(--yellow);
+}
+
+.code-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font: 700 9px monospace;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 6px;
+}
+
+.code-head button {
+  padding: 4px;
+  font-size: 15px;
+  box-shadow: none;
+}
+
+pre {
+  font: 12px/1.55 Consolas,monospace;
+  overflow: auto;
+  background: #192326;
+  color: #dcebe5;
+  padding: 14px;
+  margin: 0;
+  display: none;
+}
+
+pre.show {
+  display: block;
+}
+
+.parameters {
+  text-align: right;
+  font: 11px monospace;
+  color: #657076;
+}
+
+/* Data-quality experiments and transient notifications. */
+.break-panel {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  background: #f8dfe0;
+}
+
+.break-panel h2 {
+  margin: 10px 0 0;
+}
+
+.break-buttons {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.break-buttons button {
+  background: white;
+}
+
+.break-buttons button:hover {
+  background: var(--red);
+  color: white;
+}
+
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: 25px;
+  transform: translateX(-50%) translateY(100px);
+  background: var(--ink);
+  color: white;
+  padding: 12px 20px;
+  font-weight: 700;
+  transition: .25s;
+  z-index: 5;
+}
+
+#toast.show {
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Base responsive rules; visitor-specific overrides follow below. */
+@media(max-width:1050px) {
+  main {
+    grid-template-columns: 1.2fr .8fr;
+  }
+
+  .results {
+    grid-column: 1/-1;
+  }
+
+  .break-panel {
+    grid-column: 1/-1;
+  }
+
+}
+
+@media(max-width:700px) {
+  header {
+    display: block;
+    padding: 22px;
+  }
+
+  main {
+    display: block;
+    padding: 16px;
+  }
+
+  .panel {
+    margin-bottom: 16px;
+  }
+
+  .break-panel {
+    display: block;
+  }
+
+  .break-buttons {
+    margin-top: 18px;
+  }
+
+  .workspace,.controls,.results {
+    width: 100%;
+  }
+
+}
+
+/* Visitor layout and typography overrides.
+ * These rules follow the original base styles to preserve the existing cascade.
+ * Keep this order when editing: later rules intentionally override earlier ones.
+ */
+body {
+  font-size: 17px;
+}
+
+main {
+  max-width: 1720px;
+  grid-template-columns: minmax(350px, 1.05fr) minmax(410px, 1fr) minmax(350px, .9fr);
+  gap: 18px;
+}
+
+.break-panel {
+  grid-column: 1 / -1;
+}
+
+.workspace .canvas-wrap {
+  width: 100%;
+  max-width: 520px;
+  margin-inline: auto;
+}
+
+.panel {
+  padding: 26px;
+}
+
+.step-title h2 {
+  font-size: 26px;
+}
+
+.step-title p {
+  color: #39474d;
+  font-size: 20px;
+  line-height: 1.35;
+}
+
+.step-title > span {
+  font-size: 25px;
+}
+
+button, select {
+  font-size: 15px;
+}
+
+.presets > span {
+  font-size: 15px;
+}
+
+.legend {
+  font-size: 14px;
+}
+
+.choice-label {
+  font: 800 10px monospace;
+  letter-spacing: .1em;
+}
+
+.model-choice {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.model-choice button {
+  padding: 14px 6px;
+  box-shadow: none;
+  font-size: 17px;
+}
+
+.model-choice button.active {
+  background: var(--ink);
+  color: white;
+}
+
+.model-choice small {
+  display: block;
+  margin-top: 3px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.presets button.active {
+  background: var(--ink);
+  color: white;
+}
+
+.controls #network {
+  position: relative;
+  height: 390px;
+  margin-bottom: 8px;
+  overflow: hidden;
+  background: linear-gradient(#fffdf8dd, #eef5f1);
+}
+
+#network svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* SVG connections, neurons, activations, and training animations. */
+.net-edge {
+  opacity: .52;
+  transition: stroke .35s, stroke-width .35s, opacity .35s;
+}
+
+.net-node {
+  stroke: var(--ink);
+  stroke-width: 2;
+  transition: fill .35s, transform .25s;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.net-node.signal {
+  transform: scale(1.45);
+  filter: drop-shadow(0 0 5px var(--yellow));
+}
+
+#network.training .net-node {
+  animation: thinking .8s infinite alternate;
+}
+
+@keyframes thinking {
+  from {
+    opacity: .45;
+  }
+
+  to {
+    opacity: 1;
+  }
+
+}
+
+.net-label {
+  fill: #657076;
+  font: 800 12px monospace;
+  text-anchor: middle;
+}
+
+.architecture-hint {
+  min-height: 44px;
+  margin: 0 0 12px;
+  color: #526067;
+  font-size: 16px;
+  line-height: 1.35;
+  text-align: center;
+}
+
+/* Optional settings stay behind an expandable details element. */
+.advanced {
+  margin-top: 16px;
+  padding-top: 11px;
+  border-top: 1px solid var(--line);
+}
+
+.advanced summary {
+  cursor: pointer;
+  color: #657076;
+  font-size: 15px;
+  font-weight: 750;
+}
+
+.advanced label {
+  margin: 14px 0;
+  font-size: 15px;
+}
+
+.controls .advanced .switch {
+  font-size: 13px;
+}
+
+/* Match visitor-facing text in the data and training panels to the results.
+ * Scope every selector to these two panels so the results styles stay intact.
+ */
+.workspace .toolbar button,
+.workspace .presets button,
+.workspace .presets > span,
+.workspace .legend,
+.workspace #emptyHint small,
+.controls .choice-label,
+.controls .model-choice button,
+.controls .model-choice small,
+.controls .advanced summary {
+  font-size: 18px;
+}
+
+/* Larger settings labels and values remain easy to read during demonstrations. */
+.controls .advanced label,
+.controls .advanced .switch,
+.controls .advanced output,
+.controls .advanced select {
+  font-size: 20px;
+}
+
+.controls .architecture-hint {
+  color: #39474d;
+  font-size: 20px;
+}
+
+/* Use the same heading and button scale in the full-width data experiments. */
+.break-panel .eyebrow {
+  font-size: 18px;
+}
+
+.break-panel h2 {
+  font-size: 26px;
+}
+
+.break-panel .break-buttons button {
+  font-size: 18px;
+}
+
+.workspace #emptyHint,
+.controls .train-button {
+  font-size: 22px;
+}
+
+.workspace .blue-dot,
+.workspace .red-dot {
+  width: 14px;
+  height: 14px;
+}
+
+/* SVG labels use a smaller size to fit up to five displayed columns.
+ * Activation values must also fit inside the densely packed neurons.
+ */
+.controls .net-label {
+  fill: #39474d;
+  font-size: 16px;
+}
+
+.controls .net-activation {
+  font-size: 14px;
+}
+
+/* Prediction colors and batch-test feedback. */
+.prediction-card {
+  margin-bottom: 13px;
+  padding: 13px;
+  border: 2px solid var(--ink);
+  background: var(--yellow);
+}
+
+.prediction-card small, .prediction-card span {
+  display: block;
+  font: 700 20px monospace;
+}
+
+.prediction-card strong {
+  display: block;
+  margin: 4px 0;
+  font-size: 30px;
+}
+
+.prediction-card.empty {
+  background: #eef1ed;
+  color: #657076;
+}
+
+.prediction-card.blue {
+  background: #d7ebfc;
+}
+
+.prediction-card.red {
+  background: #f8dfe0;
+}
+
+.test-button {
+  display: block;
+  width: 100%;
+  /* Match the card's 10px gap, allowing 2px for the button shadow. */
+  margin-bottom: 12px;
+  padding: 10px;
+  background: var(--mint);
+  font-size: 22px;
+}
+
+.test-button:disabled {
+  cursor: not-allowed;
+  opacity: .45;
+  transform: none;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.test-card {
+  margin-bottom: 10px;
+  padding: 5px 12px;
+  border-left: 5px solid var(--ink);
+  background: #eef1ed;
+}
+
+.test-card strong, .test-card span {
+  display: block;
+}
+
+.test-card strong {
+  font-size: 22px;
+}
+
+.test-card span {
+  margin-top: 2px;
+  color: #657076;
+  font-size: 18px;
+}
+
+.test-card.success {
+  border-color: #20a36b;
+  background: #dff5e9;
+}
+
+.test-card.mixed {
+  border-color: var(--red);
+  background: #f8dfe0;
+}
+
+.metrics small {
+  font-size: 18px;
+}
+
+.metrics strong {
+  font-size: 32px;
+}
+
+.code-head {
+  font-size: 18px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+pre {
+  font-size: 14px;
+}
+
+.parameters {
+  font-size: 16px;
+}
+
+.flow {
+  font-size: 18px;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+/* Stack the three panels when the available width becomes too small. */
+@media (max-width: 1150px) {
+  main {
+    grid-template-columns: 1fr;
+  }
+
+  .results, .break-panel {
+    grid-column: 1;
+  }
+
+}
+
+/* Fonts used by JavaScript when drawing text on the canvases. */
+#plot {
+  --canvas-text-font: bold 14px sans-serif;
+}
+
+#lossChart {
+  --canvas-text-font: 22px monospace;
+}
+
+/* Activation values in the dynamically generated network SVG. */
+.net-activation {
+  font-size: 12px;
+  font-weight: 900;
+}
