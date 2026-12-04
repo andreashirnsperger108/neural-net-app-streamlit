@@ -117,7 +117,7 @@ Für einen lokalen Betrieb ohne Internet müssen die Python-Abhängigkeiten bere
 
 ## Lizenz
 
-Dieses Projekt steht unter der **MIT-Lizenz**, siehe [LICENSE](LICENSE). Du darfst den Code verwenden, verändern und weitergeben, auch kommerziell. Bei der Weitergabe müssen der Lizenztext und vorhandene Copyright-Hinweise erhalten bleiben. Die Software wird ohne Gewährleistung bereitgestellt. Abhängigkeiten wie PyTorch und Streamlit behalten ihre eigenen Lizenzen.
+Dieses Projekt steht unter der [MIT-Lizenz](LICENSE).
 
 ## Quellen
 
